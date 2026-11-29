@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0f1f"><link rel="icon" href="logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/app.css">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0f1f"><link rel="icon" href="logo.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sytraex"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/app.css">
 <title>Seyahat Deneyimi | Sytraex</title>
 <meta name="description" content="Sytraex topluluğundan gerçek bir seyahat deneyimi.">
 <meta property="og:site_name" content="Sytraex"><meta property="og:type" content="article"><meta property="og:title" content="Seyahat Deneyimi | Sytraex"><meta property="og:description" content="Sytraex topluluğundan gerçek bir seyahat deneyimi."><meta property="og:image" content="https://www.sytraex.com/logo.png">
@@ -29,6 +29,16 @@ function setMeta(key, content, isProperty) {
   if (!el) { el = document.createElement('meta'); el.setAttribute(isProperty ? 'property' : 'name', key); document.head.appendChild(el); }
   el.setAttribute('content', content);
 }
+function setCanonical(href) {
+  let el = document.head.querySelector('link[rel="canonical"]');
+  if (!el) { el = document.createElement('link'); el.setAttribute('rel', 'canonical'); document.head.appendChild(el); }
+  el.setAttribute('href', href);
+}
+function setJsonLd(obj) {
+  let el = document.getElementById('ld-json');
+  if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ld-json'; document.head.appendChild(el); }
+  el.textContent = JSON.stringify(obj);
+}
 // paylaşım önizlemesi (WhatsApp/Instagram/Twitter botları JS çalıştırmadığı için
 // <head>'deki statik etiketler yedek kalır; bu, çalıştıran botlar ve arama motorları içindir
 function updatePostMeta(p) {
@@ -36,10 +46,19 @@ function updatePostMeta(p) {
   const desc = (p.summary || '').slice(0, 160) || t('og_fallback_desc');
   const rawImg = (p.images || [])[0];
   const img = (rawImg && /^https:\/\//.test(rawImg)) ? rawImg : 'https://www.sytraex.com/logo.png';
+  const canonicalUrl = `https://www.sytraex.com/post-detail.html?id=${encodeURIComponent(p.id)}`;
+  const authorName = p.author_name || p.username;
   setMeta('description', desc);
   setMeta('og:title', title, true); setMeta('og:description', desc, true); setMeta('og:image', img, true);
-  setMeta('og:url', location.href.split('#')[0], true); setMeta('og:type', 'article', true);
+  setMeta('og:url', canonicalUrl, true); setMeta('og:type', 'article', true);
   setMeta('twitter:card', 'summary_large_image'); setMeta('twitter:title', title); setMeta('twitter:description', desc); setMeta('twitter:image', img);
+  setCanonical(canonicalUrl);
+  setJsonLd({
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: p.title, image: [img], description: desc,
+    datePublished: p.created_at, author: { '@type': 'Person', name: authorName },
+    mainEntityOfPage: canonicalUrl
+  });
 }
 
 async function load() {
