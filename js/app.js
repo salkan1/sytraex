@@ -379,6 +379,8 @@ export function friendlyError(err) {
   if (m.includes('email not confirmed')) return t('err_email_unconfirmed');
   if (m.includes('already registered') || m.includes('already been registered')) return t('err_email_taken');
   if (m.includes('message_request_cooldown')) return t('err_message_cooldown');
+  if (m.includes('exceeded the maximum allowed size') || m.includes('maximum allowed size')) return t('err_file_too_large');
+  if (m.includes('mime type') && (m.includes('not supported') || m.includes('not allowed'))) return t('err_file_type');
   if (m.includes('rate limit') || m.includes('too many')) return t('err_rate_limit');
   if (m.includes('password') && m.includes('characters')) return t('err_pw_short');
   if (m.includes('duplicate') || m.includes('unique')) return t('err_duplicate');

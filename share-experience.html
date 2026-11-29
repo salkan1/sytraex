@@ -112,9 +112,14 @@ $('#f').addEventListener('submit', async (e) => {
   if (v('youtube') && !youtubeEmbed(v('youtube'))) return fail(t('err_youtube'));
 
   const btn = $('#submitBtn'); setBusy(btn, true, t('publishing'));
+  const newlyUploaded = [];
   try {
     const urls = [];
-    for (const it of items) urls.push(it.url ? it.url : await uploadImage('post-images', it.blob));
+    for (const it of items) {
+      if (it.url) { urls.push(it.url); continue; }
+      const u = await uploadImage('post-images', it.blob);
+      newlyUploaded.push(u); urls.push(u);
+    }
     const row = {
       title: v('title'), location: v('location'), duration: $('#duration').value, mode: $('#mode').value,
       images: urls, youtube_url: v('youtube') || null, summary: v('summary'),
@@ -135,6 +140,7 @@ $('#f').addEventListener('submit', async (e) => {
     setTimeout(() => location.href = `post-detail.html?id=${postId}`, 600);
   } catch (err) {
     console.error(err);
+    if (newlyUploaded.length) removeImages('post-images', newlyUploaded).catch(() => {});
     setBusy(btn, false); fail(friendlyError(err));
   }
 });

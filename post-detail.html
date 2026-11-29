@@ -8,7 +8,7 @@
 <main class="container detail" id="root"><div class="skeleton" style="min-height:420px"></div></main>
 <div id="site-footer"></div>
 <script type="module">
-import { sb, state, initPage, $, $$, t, qs, esc, applyI18n, avatarSrc, safeImg, modeLabel, durLabel, fmtDate, youtubeEmbed, toast, modal, friendlyError, removeImages } from './js/app.js';
+import { sb, state, initPage, $, $$, t, qs, esc, applyI18n, avatarSrc, safeImg, modeLabel, durLabel, fmtDate, youtubeEmbed, toast, modal, friendlyError, removeImages, setBusy } from './js/app.js';
 
 const id = qs.get('id');
 let post = null, myScore = 0;
@@ -73,7 +73,7 @@ function render() {
       <div class="side-card">
         <h3>${esc(t('comments_title'))} <span class="muted" id="cCount"></span></h3>
         <div id="comments" class="mt"></div>
-        ${state.user ? `<form id="cForm" class="mt"><div class="field" style="margin-bottom:10px"><textarea id="cBody" maxlength="1000" style="min-height:80px" placeholder="${esc(t('comment_ph'))}"></textarea></div><button class="btn btn-primary btn-sm" type="submit">${esc(t('comment_send'))}</button></form>`
+        ${state.user ? `<form id="cForm" class="mt"><div class="field" style="margin-bottom:10px"><textarea id="cBody" maxlength="1000" style="min-height:80px" placeholder="${esc(t('comment_ph'))}"></textarea></div><button class="btn btn-primary btn-sm" id="cSendBtn" type="submit">${esc(t('comment_send'))}</button></form>`
           : `<p class="hint mt"><a href="login.html?next=${encodeURIComponent('post-detail.html?id=' + p.id)}">${esc(t('nav_login'))}</a> ${esc(t('login_to_comment'))}</p>`}
       </div>
     </aside>
@@ -101,8 +101,9 @@ async function rate(score) {
   const { error } = await sb.from('post_ratings').upsert({ post_id: id, user_id: state.user.id, score }, { onConflict: 'post_id,user_id' });
   if (error) return toast(friendlyError(error), 'err');
   myScore = score; toast(t('rate_thanks'), 'ok');
-  const { data } = await sb.from('posts_feed').select('avg_score,votes').eq('id', id).single();
+  const { data, error: refreshErr } = await sb.from('posts_feed').select('avg_score,votes').eq('id', id).single();
   if (data) { post.avg_score = data.avg_score; post.votes = data.votes; }
+  else if (refreshErr) { console.error(refreshErr); }
   paintRating();
 }
 async function share() {
@@ -149,7 +150,9 @@ async function sendComment(e) {
   e.preventDefault();
   const body = $('#cBody').value.trim();
   if (!body) return;
+  const btn = $('#cSendBtn'); setBusy(btn, true, t('please_wait'));
   const { error } = await sb.from('comments').insert({ post_id: id, user_id: state.user.id, body });
+  setBusy(btn, false);
   if (error) return toast(friendlyError(error), 'err');
   $('#cBody').value = ''; loadComments();
 }

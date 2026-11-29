@@ -45,29 +45,38 @@
 </main>
 <div id="site-footer"></div>
 <script type="module">
-import { sb, initPage, state, $, t, nextTarget, setBusy, showAlert, hideAlert, friendlyError, applyI18n, attachCityAutocomplete, attachCountryAutocomplete, isEmailRegistered } from './js/app.js';
+import { sb, initPage, state, $, t, qs, nextTarget, setBusy, showAlert, hideAlert, friendlyError, attachCityAutocomplete, attachCountryAutocomplete, isEmailRegistered } from './js/app.js';
 
 await initPage();
 if (state.user) location.replace(nextTarget());
 const msg = $('#msg');
+const googleBtn = $('#googleBtn'), submitBtn = $('#submitBtn');
+const next = qs.get('next');
 
-$('#googleBtn').onclick = async () => {
-  hideAlert(msg);
-  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/login.html' } });
-  if (error) showAlert(msg, friendlyError(error));
+function setFormBusy(busy) {
+  googleBtn.disabled = busy;
+  if (busy) submitBtn.disabled = true; else setBusy(submitBtn, false);
+}
+
+googleBtn.onclick = async () => {
+  hideAlert(msg); setFormBusy(true);
+  const redirectTo = location.origin + '/login.html' + (next ? `?next=${encodeURIComponent(next)}` : '');
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+  if (error) { setFormBusy(false); showAlert(msg, friendlyError(error)); }
 };
 
 // kullanıcı adı: canlı kontrol
 const uname = $('#username'), hint = $('#unameHint');
-let timer, unameOk = false;
+let timer, unameOk = false, unameChecking = false;
 const RULE = /^[a-z0-9_.]{3,24}$/;
 uname.addEventListener('input', () => {
   uname.value = uname.value.toLowerCase().replace(/[^a-z0-9_.]/g, '');
-  clearTimeout(timer); unameOk = false; hint.className = 'hint';
+  clearTimeout(timer); unameOk = false; unameChecking = false; hint.className = 'hint';
   if (!RULE.test(uname.value)) { hint.textContent = t('username_rule'); return; }
-  hint.textContent = '…';
+  hint.textContent = '…'; unameChecking = true;
   timer = setTimeout(async () => {
     const { data, error } = await sb.rpc('username_available', { u: uname.value });
+    unameChecking = false;
     if (error) { hint.textContent = ''; unameOk = true; return; }
     unameOk = !!data;
     hint.className = unameOk ? 'field-ok' : 'field-error';
@@ -102,29 +111,29 @@ $('#regForm').addEventListener('submit', async (e) => {
   const v = id => $('#' + id).value.trim();
   if (!v('fullName') || !v('username') || !v('email') || !$('#password').value) return showAlert(msg, t('err_fill_all'));
   if (!RULE.test(v('username'))) return showAlert(msg, t('username_rule'));
+  if (unameChecking) return showAlert(msg, t('username_checking'));
   if (!unameOk) return showAlert(msg, t('username_taken'));
   if (emailKnownTaken) return showAlert(msg, t('err_email_taken'));
   if ($('#password').value.length < 8) return showAlert(msg, t('err_pw_short'));
   if ($('#password').value !== $('#password2').value) return showAlert(msg, t('err_pw_match'));
   if (!$('#terms').checked) return showAlert(msg, t('err_terms'));
 
-  const btn = $('#submitBtn'); setBusy(btn, true, t('please_wait'));
+  setFormBusy(true); setBusy(submitBtn, true, t('please_wait'));
   const { data, error } = await sb.auth.signUp({
     email: v('email'), password: $('#password').value,
     options: {
-      emailRedirectTo: location.origin + '/login.html',
+      emailRedirectTo: location.origin + '/login.html' + (next ? `?next=${encodeURIComponent(next)}` : ''),
       data: { full_name: v('fullName'), username: v('username'), city: v('city'), country: v('country') }
     }
   });
-  if (error) { setBusy(btn, false); return showAlert(msg, friendlyError(error)); }
+  if (error) { setFormBusy(false); return showAlert(msg, friendlyError(error)); }
   // Aynı e-posta zaten kayıtlıysa Supabase sahte başarı döner (identities boş)
   if (data.user && data.user.identities && data.user.identities.length === 0) {
-    setBusy(btn, false); return showAlert(msg, t('err_email_taken'));
+    setFormBusy(false); return showAlert(msg, t('err_email_taken'));
   }
-  if (data.session) { location.href = 'profile.html'; return; }
+  if (data.session) { location.href = nextTarget(); return; }
   $('#formArea').innerHTML = `<div class="alert alert-ok"><b>${t('reg_check_email_t')}</b><br>${t('reg_check_email_d')}</div>
     <a class="btn btn-soft btn-block" href="login.html">${t('nav_login')}</a>`;
 });
-applyI18n();
 </script>
 </body></html>

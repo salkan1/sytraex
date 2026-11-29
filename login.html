@@ -40,24 +40,31 @@ await initPage();
 if (state.user) { location.replace(nextTarget()); }
 
 const msg = $('#msg');
-if (qs.get('error_description')) showAlert(msg, qs.get('error_description'));
-if (qs.get('reset') === 'ok') showAlert(msg, t('reset_done'), 'ok');
+const googleBtn = $('#googleBtn'), submitBtn = $('#submitBtn');
+const oauthErr = qs.get('error');
+if (oauthErr) showAlert(msg, oauthErr === 'access_denied' ? t('err_oauth_cancelled') : t('err_generic'));
+else if (qs.get('reset') === 'ok') showAlert(msg, t('reset_done'), 'ok');
 
-$('#googleBtn').onclick = async () => {
-  hideAlert(msg);
+function setFormBusy(busy) {
+  googleBtn.disabled = busy;
+  if (busy) submitBtn.disabled = true; else setBusy(submitBtn, false);
+}
+
+googleBtn.onclick = async () => {
+  hideAlert(msg); setFormBusy(true);
   const next = qs.get('next');
   const redirectTo = location.origin + '/login.html' + (next ? `?next=${encodeURIComponent(next)}` : '');
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
-  if (error) showAlert(msg, friendlyError(error));
+  if (error) { setFormBusy(false); showAlert(msg, friendlyError(error)); }
 };
 
 $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault(); hideAlert(msg);
   const email = $('#email').value.trim(), password = $('#password').value;
   if (!email || !password) return showAlert(msg, t('err_fill_all'));
-  const btn = $('#submitBtn'); setBusy(btn, true, t('please_wait'));
+  setFormBusy(true); setBusy(submitBtn, true, t('please_wait'));
   const { error } = await sb.auth.signInWithPassword({ email, password });
-  if (error) { setBusy(btn, false); return showAlert(msg, friendlyError(error)); }
+  if (error) { setFormBusy(false); return showAlert(msg, friendlyError(error)); }
   location.href = nextTarget();
 });
 </script>

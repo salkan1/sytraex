@@ -33,7 +33,7 @@ function fillFilters() {
 
 async function run(reset = true) {
   if (reset) { page = 0; $('#grid').innerHTML = skeletons(6); }
-  const q = $('#q').value.trim().replace(/[%,()]/g, ' ');
+  const q = $('#q').value.trim().replace(/[%_,()]/g, ' ');
   let query = sb.from('posts_feed').select('*', { count: 'exact' });
   if (q) query = query.or(`location.ilike.%${q}%,title.ilike.%${q}%`);
   if ($('#dur').value) query = query.eq('duration', $('#dur').value);

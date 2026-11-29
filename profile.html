@@ -187,8 +187,12 @@ $('#delAccount').onclick = async () => {
   if (!ok) return;
   try {
     for (const bucket of ['avatars', 'post-images']) {
-      const { data } = await sb.storage.from(bucket).list(uid, { limit: 1000 });
-      if (data?.length) await sb.storage.from(bucket).remove(data.map(o => `${uid}/${o.name}`));
+      while (true) {
+        const { data } = await sb.storage.from(bucket).list(uid, { limit: 1000 });
+        if (!data?.length) break;
+        await sb.storage.from(bucket).remove(data.map(o => `${uid}/${o.name}`));
+        if (data.length < 1000) break;
+      }
     }
     const { error } = await sb.rpc('delete_my_account');
     if (error) throw error;
@@ -238,7 +242,7 @@ async function loadMessages() {
   $$('[data-ans]').forEach(b => b.onclick = async () => {
     const { error } = await sb.from('message_requests').update({ status: b.dataset.ans }).eq('id', b.dataset.id);
     if (error) return toast(friendlyError(error), 'err');
-    loadMessages(); refreshBadge();
+    loadMessages();
   });
   $('#chatList').innerHTML = chats.length ? chats.map(c => { const o = other(c); return `<button class="chat-item ${activeChat?.id === c.id ? 'on' : ''}" data-chat="${esc(c.id)}"><img class="avatar lg" style="width:34px;height:34px" src="${esc(avatarSrc(o.avatar_url, o.full_name || o.username))}" alt=""><span>${esc(o.full_name || o.username)}</span></button>`; }).join('')
     : `<p class="muted">${esc(t('msg_no_chats'))}</p>`;
@@ -260,8 +264,8 @@ async function openChat(c) {
   $('#chatBox').innerHTML = `<div class="chat-head">${esc(o.full_name || o.username)} <small class="muted">@${esc(o.username)}</small></div>
     <div class="chat-msgs" id="msgs"></div>
     <form class="chat-form" id="chatForm"><input id="chatInput" type="text" maxlength="2000" autocomplete="off" placeholder="${esc(t('msg_write'))}"><button class="btn btn-primary" type="submit">${esc(t('send'))}</button></form>`;
-  const { data } = await sb.from('messages').select('*').eq('request_id', c.id).order('created_at', { ascending: true }).limit(300);
-  const box = $('#msgs'); box.innerHTML = (data || []).map(bubble).join(''); box.scrollTop = box.scrollHeight;
+  const { data } = await sb.from('messages').select('*').eq('request_id', c.id).order('created_at', { ascending: false }).limit(300);
+  const box = $('#msgs'); box.innerHTML = (data || []).slice().reverse().map(bubble).join(''); box.scrollTop = box.scrollHeight;
   $('#chatForm').onsubmit = async (e) => {
     e.preventDefault();
     const body = $('#chatInput').value.trim(); if (!body) return;
