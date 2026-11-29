@@ -32,7 +32,7 @@ create table if not exists public.posts (
   location      text not null check (char_length(location) between 2 and 120),
   duration      text not null check (duration in ('3h','day','1d','weekend','1w')),
   mode          text not null check (mode in ('night','day','history','nature','food','adventure','budget')),
-  images        text[] not null default '{}' check (array_length(images,1) between 1 and 10),
+  images        text[] not null default '{}' check (coalesce(array_length(images,1),0) between 1 and 10),
   youtube_url   text check (youtube_url is null or char_length(youtube_url) <= 200),
   summary       text not null check (char_length(summary) between 20 and 4000),
   sightseeing   text check (sightseeing is null or char_length(sightseeing) <= 4000),
@@ -52,6 +52,12 @@ begin new.updated_at := now(); return new; end $$;
 drop trigger if exists posts_touch on public.posts;
 create trigger posts_touch before update on public.posts
   for each row execute function public.touch_updated_at();
+
+-- Zaten canlıda kurulu projelerde eski (hatalı) kısıt boş dizide NULL döndüğü için
+-- "en az 1 fotoğraf" kuralını hiç uygulamıyordu; düzeltilmiş hâliyle değiştir.
+alter table public.posts drop constraint if exists posts_images_check;
+alter table public.posts add constraint posts_images_check
+  check (coalesce(array_length(images,1),0) between 1 and 10);
 
 -- ---------------------------------------------------------------------
 -- 3) PUANLAR ve YORUMLAR
@@ -77,16 +83,60 @@ create index if not exists comments_post_idx on public.comments (post_id, create
 -- 4) MESAJ İSTEKLERİ ve MESAJLAR
 -- ---------------------------------------------------------------------
 create table if not exists public.message_requests (
-  id          uuid primary key default gen_random_uuid(),
-  sender_id   uuid not null references public.profiles(id) on delete cascade,
-  receiver_id uuid not null references public.profiles(id) on delete cascade,
-  intro       text check (intro is null or char_length(intro) <= 300),
-  status      text not null default 'pending' check (status in ('pending','accepted','rejected')),
-  created_at  timestamptz not null default now(),
-  constraint no_self_request check (sender_id <> receiver_id),
-  constraint one_request_per_pair unique (sender_id, receiver_id)
+  id           uuid primary key default gen_random_uuid(),
+  sender_id    uuid not null references public.profiles(id) on delete cascade,
+  receiver_id  uuid not null references public.profiles(id) on delete cascade,
+  intro        text check (intro is null or char_length(intro) <= 300),
+  status       text not null default 'pending' check (status in ('pending','accepted','rejected')),
+  created_at   timestamptz not null default now(),
+  responded_at timestamptz,
+  constraint no_self_request check (sender_id <> receiver_id)
 );
+-- Zaten canlıda kurulu projelerde eksikse ekle (yeni kurulumlarda zaten yukarıda var).
+alter table public.message_requests add column if not exists responded_at timestamptz;
+
+-- Eski kalıcı kısıt: zaten canlıda kurulmuş projelerde kaldırılır (yeni kurulumlarda zaten yok).
+alter table public.message_requests drop constraint if exists one_request_per_pair;
+-- Yöne bakılmaksızın aynı iki kişi arasında aynı anda yalnızca 1 bekleyen/kabul edilmiş istek
+-- olabilir (A->B beklerken B->A başka bir istek açıp iki ayrı sohbet oluşturamaz).
+-- Eski (yöne duyarlı) indeks varsa kaldırıp yöne duyarsız olanla değiştir.
+drop index if exists public.mreq_active_pair_idx;
+create unique index if not exists mreq_active_pair_idx on public.message_requests
+  (least(sender_id, receiver_id), greatest(sender_id, receiver_id))
+  where status in ('pending','accepted');
 create index if not exists mreq_receiver_idx on public.message_requests (receiver_id, status);
+
+-- Durum (kabul/ret) değiştiğinde yanıt zamanını sunucu tarafında damgala; istemci taklit edemez.
+create or replace function public.stamp_message_request_response() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status is distinct from old.status and new.status in ('accepted','rejected') then
+    new.responded_at := now();
+  end if;
+  return new;
+end $$;
+drop trigger if exists mreq_stamp_response on public.message_requests;
+create trigger mreq_stamp_response before update on public.message_requests
+  for each row execute function public.stamp_message_request_response();
+
+-- Reddedilen bir istekten sonra gönderen, aynı alıcıya, REDDİN GERÇEKLEŞTİĞİ ANDAN itibaren
+-- 30 gün boyunca yeniden istek gönderemez (ilk gönderim tarihinden değil).
+create or replace function public.check_message_request_cooldown() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  last_rejected_at timestamptz;
+begin
+  select max(coalesce(responded_at, created_at)) into last_rejected_at
+    from public.message_requests
+    where sender_id = new.sender_id and receiver_id = new.receiver_id and status = 'rejected';
+  if last_rejected_at is not null and last_rejected_at > now() - interval '30 days' then
+    raise exception 'message_request_cooldown';
+  end if;
+  return new;
+end $$;
+drop trigger if exists mreq_cooldown_check on public.message_requests;
+create trigger mreq_cooldown_check before insert on public.message_requests
+  for each row execute function public.check_message_request_cooldown();
 
 create table if not exists public.messages (
   id         uuid primary key default gen_random_uuid(),
@@ -145,6 +195,11 @@ begin
     uname := base || (floor(random() * 9000) + 1000)::int::text;
     tries := tries + 1;
   end loop;
+  -- Son çare: 20 denemede de çakışma sürüyorsa (pratikte imkansıza yakın), rastgele
+  -- bir kimlikten üretilmiş, çakışması gerçek anlamda imkansız bir ad kullan.
+  if exists (select 1 from public.profiles where lower(username) = uname) then
+    uname := left('user' || replace(gen_random_uuid()::text, '-', ''), 24);
+  end if;
 
   insert into public.profiles (id, username, full_name, avatar_url, city, country)
   values (
@@ -194,6 +249,12 @@ language sql security definer stable set search_path = '' as $$
   select not exists (select 1 from public.profiles where lower(username) = lower(u));
 $$;
 
+-- Kayıt formunda canlı e-posta kontrolü (yalnızca true/false döner, başka bilgi sızdırmaz)
+create or replace function public.email_registered(e text) returns boolean
+language sql security definer stable set search_path = '' as $$
+  select exists (select 1 from auth.users where lower(email) = lower(e) and email is not null);
+$$;
+
 -- Kullanıcının kendi hesabını (ve tüm verisini) silmesi - KVKK "silme hakkı"
 create or replace function public.delete_my_account() returns void
 language plpgsql security definer set search_path = '' as $$
@@ -227,7 +288,11 @@ revoke all on all tables in schema public from anon, authenticated;
 
 grant select on public.profiles, public.posts, public.post_ratings, public.comments, public.posts_feed to anon, authenticated;
 
-grant insert, update (username, full_name, avatar_url, bio, city, country) on public.profiles to authenticated;
+-- Not: profiles satırı yalnızca handle_new_user() (security definer, RLS'yi atlar) ile oluşturulur;
+-- istemci asla doğrudan insert etmez. Önceki bir sürümde yanlışlıkla verilmiş olabilecek
+-- insert iznini kaldır, yalnızca kendi alanlarını güncelleme izni kalsın.
+revoke insert on public.profiles from authenticated;
+grant update (username, full_name, avatar_url, bio, city, country) on public.profiles to authenticated;
 grant insert, update, delete on public.posts to authenticated;
 grant insert, update, delete on public.post_ratings to authenticated;
 grant insert, delete on public.comments to authenticated;
@@ -239,6 +304,7 @@ grant select on public.sytx_ledger to authenticated;
 grant insert on public.reports to authenticated;
 
 grant execute on function public.username_available(text) to anon, authenticated;
+grant execute on function public.email_registered(text) to anon, authenticated;
 grant execute on function public.delete_my_account() to authenticated;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
 revoke execute on function public.reward_post() from public, anon, authenticated;
@@ -353,9 +419,14 @@ on conflict (id) do update
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
+drop policy if exists "sytraex_select_own_folder" on storage.objects;
 drop policy if exists "sytraex_upload_own_folder" on storage.objects;
 drop policy if exists "sytraex_update_own_folder" on storage.objects;
 drop policy if exists "sytraex_delete_own_folder" on storage.objects;
+-- Bucket'lar public olsa da .list()/.download() gibi SDK çağrıları RLS'den geçer; bu politika
+-- olmadan hesap silme akışındaki storage.list() her zaman boş döner ve dosyalar hiç silinmez.
+create policy "sytraex_select_own_folder" on storage.objects for select to authenticated
+  using (bucket_id in ('avatars','post-images') and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "sytraex_upload_own_folder" on storage.objects for insert to authenticated
   with check (bucket_id in ('avatars','post-images') and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "sytraex_update_own_folder" on storage.objects for update to authenticated
