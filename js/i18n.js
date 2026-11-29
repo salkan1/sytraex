@@ -83,7 +83,7 @@ export const dict = {
     wallet_history_title: '📊 Puan kazanç geçmişi', tx_type: 'İşlem türü', tx_desc: 'Açıklama', tx_amount: 'Miktar', tx_welcome: '🎁 Hoş geldin bonusu', tx_post: '📝 Rota paylaşım ödülü',
     tx_welcome_desc: 'Sytraex’e kayıt ödülü', no_tx: 'Henüz işlem yok.', wallet_rules: 'Kurallar: kayıt +10, kaliteli gönderi +25 (günde en fazla 3 ödüllü gönderi). Ayrıntılar için whitepaper’a bak.',
     my_posts_title: 'Paylaştığım Seyahat Deneyimleri', no_my_posts_t: 'Henüz gönderin yok', no_my_posts_d: 'İlk deneyimini paylaş ve 25 SYTX kazan.',
-    msg_title: '💬 Mesajlar ve bağlantı istekleri', msg_requests: '📩 Gelen istekler', msg_no_requests: 'Bekleyen mesaj isteği yok.', msg_active: '💬 Aktif sohbetler', msg_no_chats: 'Henüz onaylı bir sohbetin yok.',
+    msg_title: '💬 Mesajlar ve bağlantı istekleri', msg_requests: '📩 Gelen istekler', msg_no_requests: 'Bekleyen mesaj isteği yok.', msg_sent_requests: '📤 Gönderdiğim istekler', msg_active: '💬 Aktif sohbetler', msg_no_chats: 'Henüz onaylı bir sohbetin yok.',
     msg_select: 'Mesajlaşmak için soldan bir sohbet seç.', msg_write: 'Mesaj yaz…', accept: 'Kabul et', reject: 'Reddet',
     // herkese açık profil
     user_not_found: 'Kullanıcı bulunamadı.', user_no_posts: 'Bu gezgin henüz bir deneyim paylaşmadı.', msg_send_request: 'Mesaj isteği gönder', msg_request_desc: 'Karşı taraf kabul ederse mesajlaşabilirsiniz.',
@@ -165,7 +165,7 @@ export const dict = {
     wallet_history_title: '📊 Points history', tx_type: 'Type', tx_desc: 'Description', tx_amount: 'Amount', tx_welcome: '🎁 Welcome bonus', tx_post: '📝 Route share reward',
     tx_welcome_desc: 'Reward for joining Sytraex', no_tx: 'No transactions yet.', wallet_rules: 'Rules: sign-up +10, quality post +25 (max 3 rewarded posts per day). See the whitepaper for details.',
     my_posts_title: 'My Travel Experiences', no_my_posts_t: 'No posts yet', no_my_posts_d: 'Share your first experience and earn 25 SYTX.',
-    msg_title: '💬 Messages & connection requests', msg_requests: '📩 Incoming requests', msg_no_requests: 'No pending message requests.', msg_active: '💬 Active chats', msg_no_chats: 'No approved chats yet.',
+    msg_title: '💬 Messages & connection requests', msg_requests: '📩 Incoming requests', msg_no_requests: 'No pending message requests.', msg_sent_requests: '📤 Sent requests', msg_active: '💬 Active chats', msg_no_chats: 'No approved chats yet.',
     msg_select: 'Select a chat on the left to start messaging.', msg_write: 'Write a message…', accept: 'Accept', reject: 'Decline',
     user_not_found: 'User not found.', user_no_posts: 'This traveller has not shared any experience yet.', msg_send_request: 'Send message request', msg_request_desc: 'You can chat if the other person accepts.',
     msg_intro_ph: 'Briefly introduce yourself (optional)…', msg_request_sent: 'Request sent.', msg_request_exists: 'A request with this user already exists.', msg_login_to_send: 'Log in to send a message',
