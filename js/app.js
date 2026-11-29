@@ -113,7 +113,8 @@ export function renderFooter() {
     <div><h4>${esc(t('footer_platform'))}</h4>
       <a href="search-results.html">${esc(t('nav_explore'))}</a>
       <a href="share-experience.html">${esc(t('hero_btn_share'))}</a>
-      <a href="whitepaper.html">${esc(t('nav_whitepaper'))}</a></div>
+      <a href="whitepaper.html">${esc(t('nav_whitepaper'))}</a>
+      <a href="install.html">📲 ${esc(t('install_title'))}</a></div>
     <div><h4>${esc(t('footer_legal'))}</h4>
       <a href="privacy.html">${esc(t('legal_privacy'))}</a>
       <a href="terms.html">${esc(t('legal_terms'))}</a>

@@ -89,7 +89,20 @@ export const dict = {
     // herkese açık profil
     user_not_found: 'Kullanıcı bulunamadı.', user_no_posts: 'Bu gezgin henüz bir deneyim paylaşmadı.', msg_send_request: 'Mesaj isteği gönder', msg_request_desc: 'Karşı taraf kabul ederse mesajlaşabilirsiniz.',
     msg_intro_ph: 'Kendini kısaca tanıt (isteğe bağlı)…', msg_request_sent: 'İstek gönderildi.', msg_request_exists: 'Bu kullanıcıyla zaten bir istek var.', msg_login_to_send: 'Mesaj göndermek için giriş yap',
-    msg_open_chat: 'Sohbeti aç', msg_request_pending: 'İstek beklemede', msg_request_incoming: 'Sana istek gönderdi — profilinden yanıtla', msg_request_rejected: 'İstek reddedildi. Bir süre sonra tekrar deneyebilirsin.'
+    msg_open_chat: 'Sohbeti aç', msg_request_pending: 'İstek beklemede', msg_request_incoming: 'Sana istek gönderdi — profilinden yanıtla', msg_request_rejected: 'İstek reddedildi. Bir süre sonra tekrar deneyebilirsin.',
+    // uygulama olarak yükle
+    install_title: 'Uygulama Olarak Yükle', install_sub: 'Sytraex’i telefonunun ana ekranına ekle, tarayıcı çubuğu olmadan tam ekran bir uygulama gibi aç.',
+    install_your_device: 'Senin cihazın', install_note: 'Not: bu bir mağaza uygulaması değil — tarayıcı üzerinden çalışan, ana ekranına eklenebilen bir web sayfasıdır. Hiçbir şey indirmene gerek yok.',
+    install_ios_title: 'iPhone / iPad (Safari)',
+    install_ios_1: '1. Sytraex.com’u Safari’de aç (bu özellik yalnızca Safari’de çalışır, Chrome’da çalışmaz).',
+    install_ios_2: '2. Alt ortadaki Paylaş simgesine dokun (kare içinde yukarı ok).',
+    install_ios_3: '3. Açılan menüde aşağı kaydır, "Ana Ekrana Ekle" seçeneğine dokun.',
+    install_ios_4: '4. Sağ üstteki "Ekle" yazısına dokun — Sytraex artık ana ekranında.',
+    install_android_title: 'Android (Chrome)',
+    install_android_1: '1. Sytraex.com’u Chrome’da aç.',
+    install_android_2: '2. Sağ üstteki ⋮ (üç nokta) menüsüne dokun.',
+    install_android_3: '3. "Ana ekrana ekle" ya da "Uygulamayı yükle" seçeneğine dokun.',
+    install_android_4: '4. Çıkan onayda "Ekle" / "Yükle" diyerek onayla — Sytraex artık ana ekranında.'
   },
 
   en: {
@@ -171,6 +184,19 @@ export const dict = {
     msg_select: 'Select a chat on the left to start messaging.', msg_write: 'Write a message…', accept: 'Accept', reject: 'Decline',
     user_not_found: 'User not found.', user_no_posts: 'This traveller has not shared any experience yet.', msg_send_request: 'Send message request', msg_request_desc: 'You can chat if the other person accepts.',
     msg_intro_ph: 'Briefly introduce yourself (optional)…', msg_request_sent: 'Request sent.', msg_request_exists: 'A request with this user already exists.', msg_login_to_send: 'Log in to send a message',
-    msg_open_chat: 'Open chat', msg_request_pending: 'Request pending', msg_request_incoming: 'They sent you a request — answer it in your profile', msg_request_rejected: 'Request declined. You can try again after some time.'
+    msg_open_chat: 'Open chat', msg_request_pending: 'Request pending', msg_request_incoming: 'They sent you a request — answer it in your profile', msg_request_rejected: 'Request declined. You can try again after some time.',
+    // install as an app
+    install_title: 'Install as an App', install_sub: 'Add Sytraex to your phone’s home screen and open it full-screen, without the browser bar, like an app.',
+    install_your_device: 'Your device', install_note: 'Note: this is not an app-store app — it’s a web page that runs in your browser and can be added to your home screen. There is nothing to download.',
+    install_ios_title: 'iPhone / iPad (Safari)',
+    install_ios_1: '1. Open Sytraex.com in Safari (this only works in Safari, not Chrome).',
+    install_ios_2: '2. Tap the Share icon at the bottom (a square with an arrow pointing up).',
+    install_ios_3: '3. Scroll down in the menu and tap "Add to Home Screen".',
+    install_ios_4: '4. Tap "Add" in the top right — Sytraex is now on your home screen.',
+    install_android_title: 'Android (Chrome)',
+    install_android_1: '1. Open Sytraex.com in Chrome.',
+    install_android_2: '2. Tap the ⋮ (three-dot) menu in the top right.',
+    install_android_3: '3. Tap "Add to Home screen" or "Install app".',
+    install_android_4: '4. Confirm by tapping "Add" / "Install" — Sytraex is now on your home screen.'
   }
 };

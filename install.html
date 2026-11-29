@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0f1f"><link rel="icon" href="logo.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sytraex"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/app.css">
+<title>Uygulama Olarak Yükle | Sytraex</title>
+<meta name="description" content="Sytraex'i telefonunun ana ekranına uygulama gibi ekle - iPhone ve Android için adım adım tarif.">
+<meta property="og:site_name" content="Sytraex"><meta property="og:type" content="website"><meta property="og:title" content="Uygulama Olarak Yükle | Sytraex"><meta property="og:description" content="Sytraex'i telefonunun ana ekranına uygulama gibi ekle."><meta property="og:image" content="https://www.sytraex.com/icon-512.png">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Uygulama Olarak Yükle | Sytraex"><meta name="twitter:description" content="Sytraex'i telefonunun ana ekranına uygulama gibi ekle."><meta name="twitter:image" content="https://www.sytraex.com/icon-512.png">
+<link rel="canonical" href="https://www.sytraex.com/install.html">
+</head>
+<body data-active="" data-title="install_title">
+<div id="site-header"></div>
+<main class="container section">
+  <div class="section-head"><div><h1 style="font-size:2rem" data-i18n="install_title"></h1><p class="mt" data-i18n="install_sub"></p></div></div>
+
+  <div class="card mt-lg" id="iosCard">
+    <h3>📱 <span data-i18n="install_ios_title"></span> <span class="badge" id="iosBadge" style="display:none;position:static" data-i18n="install_your_device"></span></h3>
+    <ol class="mt" style="padding-left:20px;display:flex;flex-direction:column;gap:8px">
+      <li data-i18n="install_ios_1"></li>
+      <li data-i18n="install_ios_2"></li>
+      <li data-i18n="install_ios_3"></li>
+      <li data-i18n="install_ios_4"></li>
+    </ol>
+  </div>
+
+  <div class="card mt-lg" id="androidCard">
+    <h3>🤖 <span data-i18n="install_android_title"></span> <span class="badge" id="androidBadge" style="display:none;position:static" data-i18n="install_your_device"></span></h3>
+    <ol class="mt" style="padding-left:20px;display:flex;flex-direction:column;gap:8px">
+      <li data-i18n="install_android_1"></li>
+      <li data-i18n="install_android_2"></li>
+      <li data-i18n="install_android_3"></li>
+      <li data-i18n="install_android_4"></li>
+    </ol>
+  </div>
+
+  <p class="hint mt-lg" data-i18n="install_note"></p>
+</main>
+<div id="site-footer"></div>
+<script type="module">
+import { initPage, $ } from './js/app.js';
+
+await initPage();
+
+const ua = navigator.userAgent || '';
+const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(ua);
+
+if (isIOS) {
+  $('#iosBadge').style.display = 'inline-block';
+  $('#iosCard').style.borderColor = 'var(--gold)';
+} else if (isAndroid) {
+  $('#androidBadge').style.display = 'inline-block';
+  $('#androidCard').style.borderColor = 'var(--gold)';
+}
+</script>
+</body></html>

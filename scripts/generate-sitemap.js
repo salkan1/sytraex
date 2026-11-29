@@ -15,7 +15,8 @@ const STATIC_PAGES = [
   { loc: `${SITE}/search-results.html`, priority: '0.8' },
   { loc: `${SITE}/whitepaper.html`, priority: '0.5' },
   { loc: `${SITE}/privacy.html`, priority: '0.3' },
-  { loc: `${SITE}/terms.html`, priority: '0.3' }
+  { loc: `${SITE}/terms.html`, priority: '0.3' },
+  { loc: `${SITE}/install.html`, priority: '0.4' }
 ];
 
 function esc(s) {
