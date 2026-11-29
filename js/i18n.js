@@ -5,6 +5,7 @@ export const dict = {
     ok: 'Tamam', cancel: 'Vazgeç', delete: 'Sil', edit: 'Düzenle', view: 'Görüntüle', send: 'Gönder', share: 'Paylaş',
     report: 'Bildir', saved: 'Kaydedildi', please_wait: 'Lütfen bekleyin…', load_error: 'Veriler yüklenemedi. Lütfen daha sonra tekrar deneyin.',
     load_more: 'Daha fazla göster', see_all: 'Tümünü gör →', link_copied: 'Bağlantı kopyalandı', member_since: 'Üyelik tarihi',
+    og_fallback_desc: 'Sytraex topluluğundan gerçek bir seyahat deneyimi.',
     // gezinme
     nav_home: 'Ana Sayfa', nav_explore: 'Keşfet', nav_whitepaper: 'SYTX Whitepaper', nav_profile: 'Profilim', nav_login: 'Giriş Yap',
     nav_register: 'Kayıt Ol', nav_logout: 'Çıkış Yap',
@@ -95,6 +96,7 @@ export const dict = {
     ok: 'OK', cancel: 'Cancel', delete: 'Delete', edit: 'Edit', view: 'View', send: 'Send', share: 'Share',
     report: 'Report', saved: 'Saved', please_wait: 'Please wait…', load_error: 'Could not load data. Please try again later.',
     load_more: 'Load more', see_all: 'See all →', link_copied: 'Link copied', member_since: 'Member since',
+    og_fallback_desc: 'A real travel experience from the Sytraex community.',
     nav_home: 'Home', nav_explore: 'Explore', nav_whitepaper: 'SYTX Whitepaper', nav_profile: 'My Profile', nav_login: 'Log in',
     nav_register: 'Sign up', nav_logout: 'Log out',
     footer_about: 'Real travel experiences from real travellers. Share, discover, get inspired.', footer_platform: 'Platform', footer_legal: 'Legal',

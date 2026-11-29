@@ -2,6 +2,9 @@
 <html lang="tr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0f1f"><link rel="icon" href="logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/app.css">
 <title>Seyahat Deneyimi | Sytraex</title>
+<meta name="description" content="Sytraex topluluğundan gerçek bir seyahat deneyimi.">
+<meta property="og:site_name" content="Sytraex"><meta property="og:type" content="article"><meta property="og:title" content="Seyahat Deneyimi | Sytraex"><meta property="og:description" content="Sytraex topluluğundan gerçek bir seyahat deneyimi."><meta property="og:image" content="https://www.sytraex.com/logo.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Seyahat Deneyimi | Sytraex"><meta name="twitter:description" content="Sytraex topluluğundan gerçek bir seyahat deneyimi."><meta name="twitter:image" content="https://www.sytraex.com/logo.png">
 </head>
 <body data-active="explore">
 <div id="site-header"></div>
@@ -20,11 +23,31 @@ function fail() {
   $('#root').innerHTML = `<div class="empty"><h3>${esc(t('post_not_found'))}</h3><a class="btn btn-primary" href="search-results.html">${esc(t('nav_explore'))}</a></div>`;
 }
 
+function setMeta(key, content, isProperty) {
+  const sel = isProperty ? `meta[property="${key}"]` : `meta[name="${key}"]`;
+  let el = document.head.querySelector(sel);
+  if (!el) { el = document.createElement('meta'); el.setAttribute(isProperty ? 'property' : 'name', key); document.head.appendChild(el); }
+  el.setAttribute('content', content);
+}
+// paylaşım önizlemesi (WhatsApp/Instagram/Twitter botları JS çalıştırmadığı için
+// <head>'deki statik etiketler yedek kalır; bu, çalıştıran botlar ve arama motorları içindir
+function updatePostMeta(p) {
+  const title = `${p.title} | Sytraex`;
+  const desc = (p.summary || '').slice(0, 160) || t('og_fallback_desc');
+  const rawImg = (p.images || [])[0];
+  const img = (rawImg && /^https:\/\//.test(rawImg)) ? rawImg : 'https://www.sytraex.com/logo.png';
+  setMeta('description', desc);
+  setMeta('og:title', title, true); setMeta('og:description', desc, true); setMeta('og:image', img, true);
+  setMeta('og:url', location.href.split('#')[0], true); setMeta('og:type', 'article', true);
+  setMeta('twitter:card', 'summary_large_image'); setMeta('twitter:title', title); setMeta('twitter:description', desc); setMeta('twitter:image', img);
+}
+
 async function load() {
   const { data, error } = await sb.from('posts_feed').select('*').eq('id', id).maybeSingle();
   if (error || !data) return fail();
   post = data;
   document.title = `${post.title} | Sytraex`;
+  updatePostMeta(post);
   if (state.user) {
     const r = await sb.from('post_ratings').select('score').eq('post_id', id).eq('user_id', state.user.id).maybeSingle();
     myScore = r.data?.score || 0;
