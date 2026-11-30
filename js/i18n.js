@@ -102,7 +102,11 @@ export const dict = {
     install_android_1: '1. Sytraex.com’u Chrome’da aç.',
     install_android_2: '2. Sağ üstteki ⋮ (üç nokta) menüsüne dokun.',
     install_android_3: '3. "Ana ekrana ekle" ya da "Uygulamayı yükle" seçeneğine dokun.',
-    install_android_4: '4. Çıkan onayda "Ekle" / "Yükle" diyerek onayla — Sytraex artık ana ekranında.'
+    install_android_4: '4. Çıkan onayda "Ekle" / "Yükle" diyerek onayla — Sytraex artık ana ekranında.',
+    legal_about: 'Hakkımızda', legal_contact: 'İletişim', legal_kvkk: 'KVKK Aydınlatma',
+    legal_cookies: 'Çerez Politikası', legal_distance: 'Mesafeli Hizmet Sözleşmesi',
+    legal_cancel_refund: 'İptal ve İade', legal_posting_rules: 'İlan Kuralları',
+    legal_report_content: 'İçerik Bildir', legal_company_info: 'Şirket Bilgileri'
   },
 
   en: {
@@ -197,6 +201,10 @@ export const dict = {
     install_android_1: '1. Open Sytraex.com in Chrome.',
     install_android_2: '2. Tap the ⋮ (three-dot) menu in the top right.',
     install_android_3: '3. Tap "Add to Home screen" or "Install app".',
-    install_android_4: '4. Confirm by tapping "Add" / "Install" — Sytraex is now on your home screen.'
+    install_android_4: '4. Confirm by tapping "Add" / "Install" — Sytraex is now on your home screen.',
+    legal_about: 'About Us', legal_contact: 'Contact', legal_kvkk: 'Privacy Notice (KVKK)',
+    legal_cookies: 'Cookie Policy', legal_distance: 'Distance Service Agreement',
+    legal_cancel_refund: 'Cancellation & Refund', legal_posting_rules: 'Posting Rules',
+    legal_report_content: 'Report Content', legal_company_info: 'Company Info'
   }
 };

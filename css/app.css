@@ -290,6 +290,9 @@ html[lang=tr] .lang-block[lang=tr],html[lang=en] .lang-block[lang=en]{display:bl
 .social-ic{display:inline-flex!important;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);color:var(--muted);padding:0!important;transition:border-color .15s,color .15s}
 .social-ic:hover{color:var(--gold);border-color:var(--gold)}
 .social-ic svg{width:18px;height:18px}
+.legal-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;padding:16px 20px;border-top:1px solid var(--border-soft)}
+.legal-strip a{color:var(--blue);font-size:.82rem;padding:2px 0;white-space:nowrap}
+.legal-strip a:hover{color:var(--gold)}
 .copyright{border-top:1px solid var(--border-soft);padding:16px 20px;font-size:.8rem;color:var(--faint);text-align:center}
 
 /* ---------- Toasts / modal ---------- */

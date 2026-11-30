@@ -16,7 +16,16 @@ const STATIC_PAGES = [
   { loc: `${SITE}/whitepaper.html`, priority: '0.5' },
   { loc: `${SITE}/privacy.html`, priority: '0.3' },
   { loc: `${SITE}/terms.html`, priority: '0.3' },
-  { loc: `${SITE}/install.html`, priority: '0.4' }
+  { loc: `${SITE}/install.html`, priority: '0.4' },
+  { loc: `${SITE}/about.html`, priority: '0.4' },
+  { loc: `${SITE}/contact.html`, priority: '0.4' },
+  { loc: `${SITE}/kvkk.html`, priority: '0.3' },
+  { loc: `${SITE}/cookies.html`, priority: '0.3' },
+  { loc: `${SITE}/mesafeli-sozlesme.html`, priority: '0.3' },
+  { loc: `${SITE}/iptal-iade.html`, priority: '0.3' },
+  { loc: `${SITE}/ilan-kurallari.html`, priority: '0.4' },
+  { loc: `${SITE}/icerik-bildir.html`, priority: '0.3' },
+  { loc: `${SITE}/sirket-bilgileri.html`, priority: '0.3' }
 ];
 
 function esc(s) {

@@ -124,7 +124,21 @@ export function renderFooter() {
       <a href="privacy.html">${esc(t('legal_privacy'))}</a>
       <a href="terms.html">${esc(t('legal_terms'))}</a>
       <a href="mailto:info@sytraex.com">info@sytraex.com</a></div>
-  </div><div class="copyright">© ${new Date().getFullYear()} Sytraex · ${esc(t('footer_rights'))}</div></footer>`;
+  </div>
+  <div class="legal-strip">
+    <a href="about.html">${esc(t('legal_about'))}</a>
+    <a href="contact.html">${esc(t('legal_contact'))}</a>
+    <a href="terms.html">${esc(t('legal_terms'))}</a>
+    <a href="kvkk.html">${esc(t('legal_kvkk'))}</a>
+    <a href="privacy.html">${esc(t('legal_privacy'))}</a>
+    <a href="cookies.html">${esc(t('legal_cookies'))}</a>
+    <a href="mesafeli-sozlesme.html">${esc(t('legal_distance'))}</a>
+    <a href="iptal-iade.html">${esc(t('legal_cancel_refund'))}</a>
+    <a href="ilan-kurallari.html">${esc(t('legal_posting_rules'))}</a>
+    <a href="icerik-bildir.html">${esc(t('legal_report_content'))}</a>
+    <a href="sirket-bilgileri.html">${esc(t('legal_company_info'))}</a>
+  </div>
+  <div class="copyright">© ${new Date().getFullYear()} Sytraex · ${esc(t('footer_rights'))}</div></footer>`;
 }
 
 // ---------- bildirimler / iletişim kutusu ----------
