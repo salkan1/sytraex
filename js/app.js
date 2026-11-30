@@ -109,7 +109,12 @@ export function renderFooter() {
   if (!el) return;
   el.innerHTML = `
   <footer class="site-footer"><div class="container foot">
-    <div><a class="brand" href="index.html"><img src="logo.png" alt=""><span><b>SYTRAEX</b></span></a><p>${esc(t('footer_about'))}</p></div>
+    <div><a class="brand" href="index.html"><img src="logo.png" alt=""><span><b>SYTRAEX</b></span></a><p>${esc(t('footer_about'))}</p>
+      <div class="social-row">
+        <a class="social-ic" href="https://www.youtube.com/@sytraex" target="_blank" rel="noopener me" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a2.994 2.994 0 0 0-2.107-2.12C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.391.566A2.994 2.994 0 0 0 .502 6.186 31.14 31.14 0 0 0 0 12a31.14 31.14 0 0 0 .502 5.814 2.994 2.994 0 0 0 2.107 2.12C4.495 20.5 12 20.5 12 20.5s7.505 0 9.391-.566a2.994 2.994 0 0 0 2.107-2.12A31.14 31.14 0 0 0 24 12a31.14 31.14 0 0 0-.502-5.814ZM9.75 15.5v-7l6.5 3.5-6.5 3.5Z"/></svg></a>
+        <a class="social-ic" href="https://x.com/sytraex" target="_blank" rel="noopener me" aria-label="X (Twitter)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231ZM17.083 19.77h1.833L7.084 4.126H5.117Z"/></svg></a>
+      </div>
+    </div>
     <div><h4>${esc(t('footer_platform'))}</h4>
       <a href="search-results.html">${esc(t('nav_explore'))}</a>
       <a href="share-experience.html">${esc(t('hero_btn_share'))}</a>
